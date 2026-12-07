@@ -6,7 +6,7 @@ const fs = require('fs');
 const express = require('express');
 const cors = require('cors');
 const bcrypt = require('bcryptjs');
-const { query } = require('./db');
+const { query, config } = require('./db');
 const { requireAuth } = require('./middleware/auth');
 const { inicializarSiEstaVacia } = require('./initDb');
 
@@ -61,7 +61,7 @@ app.use((err, req, res, next) => {
     return res.status(409).json({ mensaje: 'No se puede eliminar porque otros registros lo usan.' });
   }
   if (err.code === 'ECONNREFUSED' || err.code === 'ER_ACCESS_DENIED_ERROR' || err.code === 'ER_BAD_DB_ERROR') {
-    return res.status(503).json({ mensaje: 'No se pudo conectar con la base de datos. Revise backend/.env.' });
+    return res.status(503).json({ mensaje: 'No se pudo conectar con la base de datos. Espere unos segundos e inténtelo nuevamente.' });
   }
   return res.status(500).json({ mensaje: 'Ocurrió un error inesperado en el servidor.' });
 });
@@ -103,7 +103,7 @@ app.listen(PORT, async () => {
     console.log('Conectado a MySQL.');
     await asegurarUsuariosDePrueba();
   } catch (e) {
-    console.error('No se pudo conectar a MySQL:', e.message);
-    console.error('Verifique que MySQL esté iniciado y que backend/.env tenga el usuario y la contraseña correctos.');
+    console.error('No se pudo conectar a MySQL:', e.code || '', e.message);
+    console.error(`Destino: ${config.host}:${config.port}. En local revise backend/.env; en Railway, la variable MYSQL_URL.`);
   }
 });

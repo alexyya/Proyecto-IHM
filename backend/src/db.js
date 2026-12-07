@@ -15,16 +15,30 @@ const opciones = {
  * - En la nube (Railway) basta la variable MYSQL_URL (mysql://usuario:clave@host:puerto/base).
  * - En local se usan las variables DB_* de backend/.env.
  */
-const config = process.env.MYSQL_URL
-  ? { uri: process.env.MYSQL_URL, ...opciones }
-  : {
-      host: process.env.DB_HOST || 'localhost',
-      port: Number(process.env.DB_PORT || 3306),
-      user: process.env.DB_USER || 'root',
-      password: process.env.DB_PASSWORD || '',
-      database: process.env.DB_NAME || 'plazavea_ihm',
-      ...opciones,
-    };
+/** Convierte MYSQL_URL (mysql://usuario:clave@host:puerto/base) en datos de conexión. */
+function desdeUrl(texto) {
+  const u = new URL(texto);
+  return {
+    host: u.hostname,
+    port: Number(u.port || 3306),
+    user: decodeURIComponent(u.username),
+    password: decodeURIComponent(u.password),
+    database: decodeURIComponent(u.pathname.replace(/^\//, '')),
+  };
+}
+
+const config = {
+  ...(process.env.MYSQL_URL
+    ? desdeUrl(process.env.MYSQL_URL)
+    : {
+        host: process.env.DB_HOST || 'localhost',
+        port: Number(process.env.DB_PORT || 3306),
+        user: process.env.DB_USER || 'root',
+        password: process.env.DB_PASSWORD || '',
+        database: process.env.DB_NAME || 'plazavea_ihm',
+      }),
+  ...opciones,
+};
 
 const pool = mysql.createPool(config);
 
