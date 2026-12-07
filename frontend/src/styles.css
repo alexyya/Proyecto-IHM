@@ -917,3 +917,19 @@ input[type='password']::-ms-reveal, input[type='password']::-ms-clear { display:
   .btn-campana { min-width: 2.75rem; min-height: 2.75rem; }
   .btn-menu { min-height: 2.75rem; }
 }
+
+/* ---------- Alto contraste con menos ruido visual ----------
+   Demasiadas líneas negras gruesas cansan y marean. Se reserva el borde negro grueso para lo que se
+   puede usar (botones, campos, interruptores); los contenedores llevan un borde gris fino y las filas
+   de las tablas se distinguen con franjas alternas en lugar de líneas. */
+.alto-contraste .tarjeta,
+.alto-contraste .tabla-contenedor,
+.alto-contraste .cat-tarjeta,
+.alto-contraste .login-tarjeta,
+.alto-contraste .pasos { border: 1px solid #767676; }
+.alto-contraste .tabla-contenedor .tarjeta { border: 0; }
+.alto-contraste .kpi-icono { border: 0; }
+.alto-contraste th, .alto-contraste td { border-bottom: 0; }
+.alto-contraste thead th { border-bottom: 2px solid #000; }
+.alto-contraste tbody tr:nth-child(even) td { background: #efefef; }   /* texto negro sobre #EFEFEF: 18.3:1 */
+.alto-contraste .badge, .alto-contraste .mov { border-width: 1px; }
