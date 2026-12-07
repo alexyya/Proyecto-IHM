@@ -528,7 +528,7 @@ fieldset.grupo > legend { font-weight: 600; font-size: 0.8125rem; margin-bottom:
 .icono-peligro { color: var(--error); }
 
 /* Toasts */
-.toasts { position: fixed; right: 1.5rem; bottom: 1.5rem; z-index: 800; display: flex; flex-direction: column; gap: 0.75rem; max-width: min(28rem, calc(100vw - 2rem)); }
+.toasts { position: fixed; right: 1.5rem; bottom: 5.5rem; z-index: 800; display: flex; flex-direction: column; gap: 0.75rem; max-width: min(28rem, calc(100vw - 2rem)); }
 .toasts-lista { display: flex; flex-direction: column; gap: 0.75rem; }
 .toasts:not(:has(.toast)) { pointer-events: none; }
 .toast { display: flex; align-items: flex-start; gap: 0.75rem; background: var(--blanco); border: 1px solid #ccc; border-left: 0.35rem solid var(--info); border-radius: 0.6rem; padding: 0.875rem 1rem; box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.15); }
@@ -546,8 +546,10 @@ fieldset.grupo > legend { font-weight: 600; font-size: 0.8125rem; margin-bottom:
 .login-pagina { min-height: 100vh; background: var(--blanco); display: flex; flex-direction: column; }
 .login-cabecera { padding: 2rem 2.5rem 0; }
 .login-logo { display: inline-block; line-height: 0; }
+/* Edge agrega su propio ojo a los campos de contraseña: se oculta porque el sistema ya tiene uno accesible */
+input[type='password']::-ms-reveal, input[type='password']::-ms-clear { display: none; }
 .login-logo img { display: block; width: 9.5rem; height: auto; }
-.login-contenedor { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 4.5rem 1rem 2rem; }
+.login-contenedor { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 1.5rem 1rem 2.5rem; }
 .login-tarjeta {
   width: min(100%, 42.5rem); background: #fef3f3; border-radius: 0.25rem;
   padding: 3.5rem 1.25rem 2.5rem;
@@ -840,23 +842,26 @@ fieldset.grupo > legend { font-weight: 600; font-size: 0.8125rem; margin-bottom:
 .alto-contraste .btn-acceso { border-color: #000; }
 .alto-contraste .btn-acceso svg { color: #000; }
 
-/* ---------- Botón y panel «Accesibilidad» del encabezado ---------- */
-.accesibilidad-rapida { position: relative; }
+/* ---------- Botón flotante «Accesibilidad» (abajo a la derecha, en todas las pantallas) ---------- */
+.accesibilidad-rapida { position: fixed; right: 1.5rem; bottom: 1.5rem; z-index: 700; }
 .btn-accesibilidad {
-  display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.5rem; padding: 0.4rem 0.8rem;
-  border: 2px solid var(--info); border-radius: 2rem; background: var(--blanco); color: var(--info);
-  font: inherit; font-weight: 600; font-size: 0.875rem; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; width: 3.25rem; height: 3.25rem;
+  border: 2px solid #fff; border-radius: 50%; background: var(--info); color: #fff; cursor: pointer;
+  box-shadow: 0 0.35rem 1rem rgba(0, 0, 0, 0.25);
 }
-.btn-accesibilidad svg { width: 1.25rem; height: 1.25rem; }
-.btn-accesibilidad:hover, .btn-accesibilidad[aria-expanded='true'] { background: #eef4fc; }
-.panel-accesibilidad {
-  position: absolute; right: 0; top: calc(100% + 0.5rem); z-index: 60; width: min(22rem, 90vw);
+.btn-accesibilidad svg { width: 1.75rem; height: 1.75rem; }
+.btn-accesibilidad:hover, .btn-accesibilidad[aria-expanded='true'] { background: #0d4f9e; }
+.panel-accesibilidad, .aviso-accesibilidad {
+  position: absolute; right: 0; bottom: calc(100% + 0.75rem); width: min(22rem, calc(100vw - 2rem));
   background: var(--blanco); border: 1px solid var(--borde-control); border-radius: var(--radio);
-  box-shadow: 0 0.75rem 2rem rgba(0, 0, 0, 0.18); padding: 1rem 1.25rem;
+  box-shadow: 0 0.75rem 2rem rgba(0, 0, 0, 0.2); padding: 1rem 1.25rem;
 }
 .panel-accesibilidad h2 { font-size: 1.0625rem; margin: 0 0 0.75rem; }
 .panel-accesibilidad .switch-fila { padding: 0.75rem 0 0.5rem; border-bottom: 0; }
 .panel-accesibilidad-pie { font-size: 0.8125rem; color: var(--texto-2); margin: 0.5rem 0 0; }
+.aviso-accesibilidad p { margin: 0 0 0.75rem; font-size: 0.9375rem; }
+.aviso-accesibilidad-acciones { display: flex; gap: 0.5rem; justify-content: flex-end; flex-wrap: wrap; }
+.aviso-accesibilidad-acciones .btn { min-height: 2.25rem; padding: 0.4rem 0.8rem; }
 .tamano-texto { display: inline-flex; border: 2px solid var(--borde-control); border-radius: 0.5rem; overflow: hidden; }
 .tamano-opcion {
   min-width: 3rem; min-height: 2.5rem; padding: 0 0.75rem; border: 0; border-right: 1px solid var(--borde-control);
@@ -865,10 +870,35 @@ fieldset.grupo > legend { font-weight: 600; font-size: 0.8125rem; margin-bottom:
 .tamano-opcion:last-child { border-right: 0; }
 .tamano-opcion:hover { background: #f4f4f4; }
 .tamano-opcion.activo { background: var(--primario); color: #fff; }
-.alto-contraste .btn-accesibilidad, .alto-contraste .tamano-texto { border-color: #000; color: #000; }
+.alto-contraste .btn-accesibilidad { background: #000; }
+.alto-contraste .tamano-texto { border-color: #000; }
 .alto-contraste .tamano-opcion.activo { background: #000; }
-.alto-contraste .panel-accesibilidad { border: 2px solid #000; }
+.alto-contraste .panel-accesibilidad, .alto-contraste .aviso-accesibilidad { border: 2px solid #000; }
 @media (max-width: 36rem) {
-  .btn-accesibilidad-texto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .btn-accesibilidad { padding: 0.4rem; }
+  .accesibilidad-rapida { right: 1rem; bottom: 1rem; }
+  .toasts { right: 1rem; bottom: 5rem; }
 }
+
+/* ---------- Alto contraste: también cambia el TEXTO, no solo los bordes ----------
+   Para baja visión ayuda más el grosor del trazo que el color: todo el texto pasa a negrita,
+   negro puro (21:1), sin grises ni textos atenuados, con más interlineado y espacio entre letras. */
+.alto-contraste body { font-weight: 600; letter-spacing: 0.01em; line-height: 1.6; }
+.alto-contraste h1, .alto-contraste h2, .alto-contraste h3,
+.alto-contraste th, .alto-contraste label, .alto-contraste strong,
+.alto-contraste .kpi-valor, .alto-contraste .btn { font-weight: 800; }
+.alto-contraste main p, .alto-contraste td, .alto-contraste main li, .alto-contraste dd, .alto-contraste .usuario-nombre,
+.alto-contraste .kpi-detalle, .alto-contraste .producto-detalle, .alto-contraste .ayuda-campo,
+.alto-contraste .usuario-rol, .alto-contraste .conteo, .alto-contraste .migas, .alto-contraste .switch-texto span,
+.alto-contraste .cabecera-pagina p, .alto-contraste .tarjeta-cabecera p, .alto-contraste .login-pie { color: #000; }
+.alto-contraste .kpi-valor, .alto-contraste .kpi-icono, .alto-contraste .preview-precio { color: #000; }
+.alto-contraste .kpi-icono { background: #fff; border: 2px solid #000; }
+.alto-contraste .control::placeholder { color: #333; opacity: 1; }
+.alto-contraste .control { border-width: 2px; font-weight: 600; }
+.alto-contraste thead th { background: #fff; border-bottom: 3px solid #000; }
+.alto-contraste td { border-bottom: 1px solid #000; }
+/* Insignias: texto negro sobre blanco con borde; el significado sigue en el ícono y el texto */
+.alto-contraste .badge, .alto-contraste .mov { background: #fff; color: #000; border: 2px solid #000; }
+.alto-contraste .badge svg, .alto-contraste .mov svg { color: #000; }
+.alto-contraste tr.fila-inactiva { background: #fff; }
+.alto-contraste tr.fila-inactiva td, .alto-contraste tr.fila-inactiva .producto-nombre { color: #000; }
+.alto-contraste tr.fila-inactiva .mini-producto { opacity: 1; }

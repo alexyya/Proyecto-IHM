@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { useAuth } from './context/AuthContext';
 import Layout from './components/Layout';
+import { BotonAccesibilidad } from './components/Accesibilidad';
 import Login from './pages/Login';
 import Recuperar from './pages/Recuperar';
 import Restablecer from './pages/Restablecer';
@@ -37,6 +38,7 @@ function SoloRol({ rol, children }) {
 
 export default function App() {
   return (
+    <>
     <Routes>
       <Route path="/login" element={<Login />} />
       <Route path="/recuperar" element={<Recuperar />} />
@@ -55,5 +57,7 @@ export default function App() {
         <Route path="*" element={<NoEncontrado />} />
       </Route>
     </Routes>
+    <BotonAccesibilidad />
+    </>
   );
 }

@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import Icon from './Icon';
 import Modal from './Modal';
-import { BotonAccesibilidad } from './Accesibilidad';
 import { api } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { usePreferencias } from '../context/PreferencesContext';
@@ -208,7 +207,6 @@ export default function Layout() {
             <p className="encabezado-titulo">Sistema de Gestión Comercial</p>
           </div>
           <div className="encabezado-acciones">
-            <BotonAccesibilidad />
             <button
               type="button"
               className="btn-campana"

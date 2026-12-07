@@ -55,11 +55,21 @@ export function SelectorTamanoTexto({ etiquetaId }) {
   );
 }
 
-/** Botón del encabezado con las opciones rápidas: tamaño del texto y alto contraste. */
+const CLAVE_AVISO = 'pv_aviso_accesibilidad_oculto';
+const avisoOculto = () => {
+  try { return localStorage.getItem(CLAVE_AVISO) === '1' || sessionStorage.getItem(CLAVE_AVISO) === '1'; } catch { return true; }
+};
+
+/**
+ * Botón flotante (abajo a la derecha, en todas las pantallas, también en el inicio de sesión)
+ * con las opciones rápidas: tamaño del texto y alto contraste.
+ * La primera vez muestra un aviso breve que se puede ocultar para siempre.
+ */
 export function BotonAccesibilidad() {
   const { preferencias, cambiarPreferencia } = usePreferencias();
   const { mostrar } = useToast();
   const [abierto, setAbierto] = useState(false);
+  const [aviso, setAviso] = useState(() => !avisoOculto());
   const panelId = useId();
   const tituloId = useId();
   const textoId = useId();
@@ -76,6 +86,12 @@ export function BotonAccesibilidad() {
     document.addEventListener('mousedown', fuera);
     return () => document.removeEventListener('mousedown', fuera);
   }, [abierto]);
+
+  function ocultarAviso(siempre) {
+    setAviso(false);
+    try { (siempre ? localStorage : sessionStorage).setItem(CLAVE_AVISO, '1'); } catch { /* sin almacenamiento */ }
+    if (siempre) mostrar('Listo, no volveremos a mostrar el aviso. Estas opciones también están en Configuración › Preferencias de accesibilidad.', 'info');
+  }
 
   function cerrar() {
     setAbierto(false);
@@ -98,11 +114,21 @@ export function BotonAccesibilidad() {
         className="btn-accesibilidad"
         aria-expanded={abierto}
         aria-controls={panelId}
-        onClick={() => setAbierto((a) => !a)}
+        aria-label="Accesibilidad: tamaño del texto y contraste"
+        title="Accesibilidad"
+        onClick={() => { setAbierto((a) => !a); if (aviso) ocultarAviso(false); }}
       >
         <Icon name="accesibilidad" />
-        <span className="btn-accesibilidad-texto">Accesibilidad</span>
       </button>
+      {aviso && !abierto && (
+        <div className="aviso-accesibilidad" role="note" aria-label="Aviso de accesibilidad">
+          <p>¿Necesita <strong>letra más grande</strong> o <strong>más contraste</strong>? Use este botón.</p>
+          <div className="aviso-accesibilidad-acciones">
+            <button type="button" className="btn btn-secundario" onClick={() => ocultarAviso(true)}>No volver a mostrar</button>
+            <button type="button" className="btn btn-primario" onClick={() => ocultarAviso(false)}>Entendido</button>
+          </div>
+        </div>
+      )}
       {abierto && (
         <div
           ref={panelRef}
@@ -118,7 +144,7 @@ export function BotonAccesibilidad() {
           <div className="switch-fila">
             <div className="switch-texto">
               <strong id="rapido-contraste-titulo">Alto contraste</strong>
-              <span id="rapido-contraste-desc">Texto negro sobre blanco y bordes gruesos.</span>
+              <span id="rapido-contraste-desc">Texto y bordes negros sobre blanco, sin fondos de color: se lee mejor con baja visión o con mucha luz.</span>
             </div>
             <Switch id="rapido-contraste" checked={preferencias.alto_contraste} onChange={contraste}
               labelledBy="rapido-contraste-titulo" describedBy="rapido-contraste-desc" />

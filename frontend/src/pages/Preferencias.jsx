@@ -59,7 +59,7 @@ export default function Preferencias() {
         <p className="linea-ayuda" id="nota-zoom">
           <Icon name="info" />
           <span>
-            También puede usar el botón <strong>Accesibilidad</strong> del encabezado desde cualquier pantalla,
+            También puede usar el botón de <strong>Accesibilidad</strong> (abajo a la derecha) desde cualquier pantalla,
             o el zoom del navegador (<kbd>Ctrl</kbd> + <kbd>+</kbd>). La interfaz se reorganiza sin perder contenido.
           </span>
         </p>
@@ -79,7 +79,7 @@ export default function Preferencias() {
           <FilaSwitch
             id="pref-contraste"
             titulo="Alto contraste"
-            descripcion="Texto negro sobre fondo blanco, bordes más gruesos y enlaces subrayados."
+            descripcion="Máximo contraste: texto y bordes negros sobre blanco y sin fondos de color. Ayuda a leer con baja visión, cataratas o con el sol sobre la pantalla."
             checked={preferencias.alto_contraste}
             onChange={(v) => cambiar('alto_contraste', v)}
           />
