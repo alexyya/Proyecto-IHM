@@ -1,11 +1,14 @@
 // Punto de entrada de la API · Sistema de Gestión Comercial (Plaza Vea - caso académico)
 require('dotenv').config();
 
+const path = require('path');
+const fs = require('fs');
 const express = require('express');
 const cors = require('cors');
 const bcrypt = require('bcryptjs');
 const { query } = require('./db');
 const { requireAuth } = require('./middleware/auth');
+const { inicializarSiEstaVacia } = require('./initDb');
 
 const app = express();
 app.use(cors());
@@ -28,6 +31,15 @@ app.use('/api/reportes', requireAuth, require('./routes/reportes'));
 
 // 404 de la API
 app.use('/api', (req, res) => res.status(404).json({ mensaje: 'Recurso no encontrado.' }));
+
+// Versión publicada: Express también entrega la interfaz compilada (frontend/dist).
+// En local no existe esa carpeta y la interfaz la sirve Vite.
+const CARPETA_DIST = path.join(__dirname, '..', '..', 'frontend', 'dist');
+if (fs.existsSync(CARPETA_DIST)) {
+  app.use(express.static(CARPETA_DIST));
+  // Rutas de React (/productos, /promociones…): siempre se responde con index.html
+  app.get(/^\/(?!api\/).*/, (req, res) => res.sendFile(path.join(CARPETA_DIST, 'index.html')));
+}
 
 // Manejador de errores centralizado
 // eslint-disable-next-line no-unused-vars
@@ -87,7 +99,8 @@ app.listen(PORT, async () => {
   console.log(`API escuchando en http://localhost:${PORT}`);
   try {
     await query('SELECT 1');
-    console.log(`Conectado a MySQL (${process.env.DB_NAME || 'plazavea_ihm'}).`);
+    if (await inicializarSiEstaVacia()) console.log('Base de datos vacía: se crearon las tablas y los datos de ejemplo.');
+    console.log('Conectado a MySQL.');
     await asegurarUsuariosDePrueba();
   } catch (e) {
     console.error('No se pudo conectar a MySQL:', e.message);
