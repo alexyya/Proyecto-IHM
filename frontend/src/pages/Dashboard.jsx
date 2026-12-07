@@ -75,9 +75,9 @@ export default function Dashboard() {
         <section aria-labelledby="titulo-acciones">
           <h2 id="titulo-acciones" className="sr-only">Acciones rápidas</h2>
           <div className="acciones-rapidas">
-            <Link to="/inventario?ingreso=1" className="btn btn-secundario"><Icon name="inventario" />Registrar ingreso</Link>
-            <Link to="/productos/nuevo" className="btn btn-secundario"><Icon name="mas" />Registrar Producto</Link>
-            <Link to="/promociones/nueva" className="btn btn-secundario"><Icon name="promociones" />Nueva Promoción</Link>
+            <Link to="/inventario?ingreso=1" className="btn btn-acceso"><Icon name="inventario" />Registrar ingreso</Link>
+            <Link to="/productos/nuevo" className="btn btn-acceso"><Icon name="mas" />Registrar Producto</Link>
+            <Link to="/promociones/nueva" className="btn btn-acceso"><Icon name="promociones" />Nueva Promoción</Link>
           </div>
         </section>
       </div>
@@ -93,7 +93,7 @@ export default function Dashboard() {
               <article className="tarjeta kpi">
                 <span className="kpi-icono rojo"><Icon name="productos" /></span>
                 <div>
-                  <h3 className="kpi-etiqueta">Total Productos</h3>
+                  <h3 className="kpi-etiqueta"><Link to="/productos" className="kpi-enlace">Total Productos<span className="sr-only"> (ver productos)</span></Link></h3>
                   <p className="kpi-valor">{datos.totales.productos}</p>
                   <p className="kpi-detalle">{datos.totales.activos} activos · {datos.totales.unidades.toLocaleString('es-PE')} unidades en stock</p>
                 </div>
@@ -111,7 +111,7 @@ export default function Dashboard() {
               <article className="tarjeta kpi">
                 <span className="kpi-icono rojo"><Icon name="alerta" /></span>
                 <div>
-                  <h3 className="kpi-etiqueta">Alertas de Stock Bajo</h3>
+                  <h3 className="kpi-etiqueta"><Link to="/inventario?filtro=bajo" className="kpi-enlace">Alertas de Stock Bajo<span className="sr-only"> (ver productos con stock bajo)</span></Link></h3>
                   <p className="kpi-valor">{datos.totales.stockBajo}</p>
                   <p className="kpi-detalle alerta">
                     <Icon name="alerta" />
@@ -146,7 +146,7 @@ export default function Dashboard() {
                           <td data-label="Actividad">
                             <span className="actividad">
                               <span className={`actividad-icono ${entrada ? 'entrada' : 'salida'}`} aria-hidden="true">
-                                <Icon name={entrada ? 'camion' : 'alerta'} />
+                                <Icon name={entrada ? 'camion' : 'flechaAbajo'} />
                               </span>
                               <span>
                                 {entrada ? 'Ingreso de mercadería' : 'Salida de inventario'} - {a.producto}
@@ -157,8 +157,8 @@ export default function Dashboard() {
                           <td data-label="Responsable">{a.usuario}</td>
                           <td data-label="Fecha/Hora">{cuando(a.fecha)}</td>
                           <td data-label="Estado">
-                            <span className={`badge ${entrada ? 'badge-activo' : 'badge-inactivo'}`}>
-                              <Icon name={entrada ? 'check' : 'info'} />{entrada ? 'Completado' : 'Registrado'}
+                            <span className="badge badge-activo">
+                              <Icon name="check" />Completado
                             </span>
                           </td>
                         </tr>

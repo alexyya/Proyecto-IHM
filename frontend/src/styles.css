@@ -389,6 +389,11 @@ fieldset.grupo > legend { font-weight: 600; font-size: 0.8125rem; margin-bottom:
 /* Preferencias: texto de estado a la izquierda del interruptor, como en Figma */
 .switch-fila .switch { flex-direction: row-reverse; gap: 1rem; }
 .switch-fila .switch-estado { text-align: right; }
+/* Celular: el interruptor baja debajo del texto, alineado a la izquierda (interruptor y luego su estado) */
+@media (max-width: 36rem) {
+  .switch-fila .switch { flex-direction: row; gap: 0.75rem; }
+  .switch-fila .switch-estado { text-align: left; min-width: 0; }
+}
 .alto-contraste .switch[aria-checked='true'] .switch-pista { background: #000; }
 .alto-contraste .switch[aria-checked='true'] .switch-estado { color: #000; }
 @media (prefers-reduced-motion: reduce) { .switch-pista, .switch-pista::after { transition: none; } }
@@ -675,8 +680,9 @@ fieldset.grupo > legend { font-weight: 600; font-size: 0.8125rem; margin-bottom:
 .alto-contraste .toast,
 .alto-contraste .segmentado,
 .alto-contraste .btn-campana { border: 2px solid #000; }
-.alto-contraste a,
-.alto-contraste .nav-link { text-decoration: underline; }
+.alto-contraste a { text-decoration: underline; }
+/* El menú y los botones ya se distinguen por su borde o su forma: sin subrayado */
+.alto-contraste .nav-link, .alto-contraste a.btn, .alto-contraste .kpi-enlace { text-decoration: none; }
 .alto-contraste .nav-link { color: #000; }
 .alto-contraste .nav-link.activo { background: #000; color: #fff; }
 .alto-contraste th, .alto-contraste td { border-bottom: 1px solid #000; }
@@ -756,12 +762,18 @@ fieldset.grupo > legend { font-weight: 600; font-size: 0.8125rem; margin-bottom:
 }
 
 /* ---------- Dashboard según el prototipo (f_dash / f_chart) ---------- */
-.acciones-rapidas .btn { min-width: 15rem; min-height: 2.25rem; border-color: var(--texto); }
+.acciones-rapidas .btn { min-width: 15rem; min-height: 2.75rem; }
 .kpis { grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); max-width: 65rem; gap: 1.25rem; }
 .kpi { padding: 1.25rem 1.5rem; border-color: #f6dedc; }
 .kpi-detalle.alerta { color: var(--primario); font-weight: 500; display: flex; gap: 0.35rem; align-items: center; }
 .kpi-enlace { color: inherit; text-decoration: none; }
-.kpi-enlace:hover, .kpi-enlace:focus-visible { text-decoration: underline; color: var(--primario); }
+/* Toda la tarjeta es clicable con un solo enlace (el título), sin duplicar enlaces para el lector */
+.kpi { position: relative; transition: box-shadow 0.15s, border-color 0.15s; }
+.kpi-enlace::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+.kpi:hover { border-color: var(--primario); box-shadow: 0 0.25rem 0.75rem rgba(196, 0, 0, 0.12); }
+.kpi:hover .kpi-enlace, .kpi-enlace:focus-visible { color: var(--primario); text-decoration: underline; }
+.kpi:has(.kpi-enlace:focus-visible) { outline: 0.1875rem solid var(--foco); outline-offset: 0.125rem; }
+.kpi-enlace:focus-visible { outline: none; }
 .grid-dashboard .tarjeta { border-color: #f6dedc; }
 .grid-dashboard .tarjeta-cabecera h2 { font-size: 1.25rem; }
 .tarjeta-actividad { padding: 0; overflow: hidden; }
@@ -819,3 +831,44 @@ fieldset.grupo > legend { font-weight: 600; font-size: 0.8125rem; margin-bottom:
 .importar-errores li + li { margin-top: 0.25rem; }
 .aviso-autocompletado { color: var(--exito); font-weight: 600; }
 .aviso-autocompletado:empty { display: none; }
+
+/* ---------- Acceso rápido del dashboard: contorno rojo de marca (6.27:1) e ícono rojo ---------- */
+.btn-acceso { background: var(--blanco); color: var(--texto); border: 2px solid var(--primario); font-weight: 600; }
+.btn-acceso svg { color: var(--primario); }
+.btn-acceso:hover { background: #fdeeee; }
+.btn-acceso:active { background: #f9dcdc; }
+.alto-contraste .btn-acceso { border-color: #000; }
+.alto-contraste .btn-acceso svg { color: #000; }
+
+/* ---------- Botón y panel «Accesibilidad» del encabezado ---------- */
+.accesibilidad-rapida { position: relative; }
+.btn-accesibilidad {
+  display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.5rem; padding: 0.4rem 0.8rem;
+  border: 2px solid var(--info); border-radius: 2rem; background: var(--blanco); color: var(--info);
+  font: inherit; font-weight: 600; font-size: 0.875rem; cursor: pointer;
+}
+.btn-accesibilidad svg { width: 1.25rem; height: 1.25rem; }
+.btn-accesibilidad:hover, .btn-accesibilidad[aria-expanded='true'] { background: #eef4fc; }
+.panel-accesibilidad {
+  position: absolute; right: 0; top: calc(100% + 0.5rem); z-index: 60; width: min(22rem, 90vw);
+  background: var(--blanco); border: 1px solid var(--borde-control); border-radius: var(--radio);
+  box-shadow: 0 0.75rem 2rem rgba(0, 0, 0, 0.18); padding: 1rem 1.25rem;
+}
+.panel-accesibilidad h2 { font-size: 1.0625rem; margin: 0 0 0.75rem; }
+.panel-accesibilidad .switch-fila { padding: 0.75rem 0 0.5rem; border-bottom: 0; }
+.panel-accesibilidad-pie { font-size: 0.8125rem; color: var(--texto-2); margin: 0.5rem 0 0; }
+.tamano-texto { display: inline-flex; border: 2px solid var(--borde-control); border-radius: 0.5rem; overflow: hidden; }
+.tamano-opcion {
+  min-width: 3rem; min-height: 2.5rem; padding: 0 0.75rem; border: 0; border-right: 1px solid var(--borde-control);
+  background: var(--blanco); color: var(--texto); font-family: inherit; font-weight: 700; cursor: pointer; line-height: 1;
+}
+.tamano-opcion:last-child { border-right: 0; }
+.tamano-opcion:hover { background: #f4f4f4; }
+.tamano-opcion.activo { background: var(--primario); color: #fff; }
+.alto-contraste .btn-accesibilidad, .alto-contraste .tamano-texto { border-color: #000; color: #000; }
+.alto-contraste .tamano-opcion.activo { background: #000; }
+.alto-contraste .panel-accesibilidad { border: 2px solid #000; }
+@media (max-width: 36rem) {
+  .btn-accesibilidad-texto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .btn-accesibilidad { padding: 0.4rem; }
+}

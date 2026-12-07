@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
 import Icon from '../components/Icon';
 import { Migas, Switch, useTitulo } from '../components/ui';
+import { SelectorTamanoTexto } from '../components/Accesibilidad';
 import { PREFERENCIAS_POR_DEFECTO, usePreferencias } from '../context/PreferencesContext';
 import { useToast } from '../context/ToastContext';
 
@@ -16,46 +16,33 @@ function FilaSwitch({ id, titulo, descripcion, checked, onChange, disabled }) {
   );
 }
 
-/** Configuración › Preferencias de accesibilidad: módulos «Apoyo visual» y «Ayuda en formularios». */
+/**
+ * Configuración › Preferencias de accesibilidad: módulos «Apoyo visual» y «Ayuda en formularios».
+ * Cada interruptor se aplica y se guarda al instante (no hay botón «Guardar»).
+ */
 export default function Preferencias() {
   useTitulo('Preferencias de accesibilidad');
-  const { preferencias, setPreferencias, guardar, guardadas } = usePreferencias();
+  const { preferencias, cambiarPreferencia, setTamanoTexto } = usePreferencias();
   const { mostrar } = useToast();
-  const [guardando, setGuardando] = useState(false);
-  const actuales = useRef(preferencias);
-  const confirmadas = useRef(guardadas);
-  actuales.current = preferencias;
-  confirmadas.current = guardadas;
 
-  const sinGuardar = JSON.stringify(preferencias) !== JSON.stringify(guardadas);
-
-  // Si el usuario sale sin guardar, se restauran las preferencias guardadas
-  useEffect(() => () => {
-    if (JSON.stringify(actuales.current) !== JSON.stringify(confirmadas.current)) {
-      setPreferencias(confirmadas.current);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  // Los cambios se aplican de inmediato para previsualizarlos en todo el sistema
-  const cambiar = (clave, valor) => setPreferencias({ ...preferencias, [clave]: valor });
-
-  async function enviar(e) {
-    e.preventDefault();
-    setGuardando(true);
+  async function cambiar(clave, valor) {
     try {
-      await guardar(preferencias);
-      mostrar('Preferencias de accesibilidad guardadas correctamente.', 'exito');
+      mostrar(await cambiarPreferencia(clave, valor), 'exito', 3000);
     } catch (ex) {
-      mostrar(ex.message, 'error');
-    } finally {
-      setGuardando(false);
+      mostrar(`No se pudo guardar: ${ex.message}`, 'error');
     }
   }
 
-  function restablecer() {
-    setPreferencias({ ...PREFERENCIAS_POR_DEFECTO });
-    mostrar('Se restablecieron los valores recomendados. Pulse «Guardar preferencias» para conservarlos.', 'info');
+  async function restablecer() {
+    try {
+      for (const [clave, valor] of Object.entries(PREFERENCIAS_POR_DEFECTO)) {
+        if (preferencias[clave] !== valor) await cambiarPreferencia(clave, valor);
+      }
+      setTamanoTexto(100);
+      mostrar('Se restablecieron y guardaron los valores recomendados.', 'exito');
+    } catch (ex) {
+      mostrar(`No se pudo restablecer: ${ex.message}`, 'error');
+    }
   }
 
   return (
@@ -64,16 +51,16 @@ export default function Preferencias() {
       <div className="cabecera-pagina">
         <div>
           <h1>Preferencias de accesibilidad</h1>
-          <p>Ajuste la interfaz a sus necesidades. Los cambios se ven al instante y se guardan en su perfil.</p>
+          <p>Ajuste la interfaz a sus necesidades. Cada cambio se aplica y se guarda al instante en su perfil.</p>
         </div>
       </div>
 
-      <form onSubmit={enviar} data-atajo-guardar>
+      <div>
         <p className="linea-ayuda" id="nota-zoom">
           <Icon name="info" />
           <span>
-            Para agrandar o reducir el texto use el zoom del navegador: <kbd>Ctrl</kbd> + <kbd>+</kbd> y <kbd>Ctrl</kbd> + <kbd>-</kbd>{' '}
-            (o <kbd>Ctrl</kbd> + rueda del mouse). La interfaz se reorganiza sin perder contenido ni funciones.
+            También puede usar el botón <strong>Accesibilidad</strong> del encabezado desde cualquier pantalla,
+            o el zoom del navegador (<kbd>Ctrl</kbd> + <kbd>+</kbd>). La interfaz se reorganiza sin perder contenido.
           </span>
         </p>
 
@@ -82,6 +69,13 @@ export default function Preferencias() {
           <p className="ayuda-seccion" id="desc-apoyo-visual">
             Ayuda a personas con baja visión o daltonismo y a quienes trabajan con poca luz.
           </p>
+          <div className="switch-fila">
+            <div className="switch-texto">
+              <strong id="pref-texto-titulo">Tamaño del texto</strong>
+              <span id="pref-texto-desc">Agranda todo el texto del sistema. Use las flechas del teclado para cambiar de opción.</span>
+            </div>
+            <SelectorTamanoTexto etiquetaId="pref-texto-titulo" />
+          </div>
           <FilaSwitch
             id="pref-contraste"
             titulo="Alto contraste"
@@ -149,16 +143,10 @@ export default function Preferencias() {
           />
         </section>
 
-        <div className="form-acciones" style={{ alignItems: 'center' }}>
-          <p className="estado-texto" role="status" style={{ margin: '0 auto 0 0' }}>
-            {sinGuardar && <><Icon name="info" style={{ width: '1rem', height: '1rem', verticalAlign: '-0.15em' }} /> Hay cambios sin guardar.</>}
-          </p>
-          <button type="button" className="btn btn-secundario" onClick={restablecer}>Restablecer</button>
-          <button type="submit" className="btn btn-primario" disabled={guardando}>
-            <Icon name="guardar" />{guardando ? 'Guardando…' : 'Guardar preferencias'}
-          </button>
+        <div className="form-acciones">
+          <button type="button" className="btn btn-secundario" onClick={restablecer}>Restablecer valores recomendados</button>
         </div>
-      </form>
+      </div>
     </>
   );
 }
