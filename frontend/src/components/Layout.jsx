@@ -204,7 +204,7 @@ export default function Layout() {
               <Icon name={menuAbierto ? 'cerrar' : 'menu'} />
               <span>{menuAbierto ? 'Cerrar menú' : 'Menú'}</span>
             </button>
-            <p className="encabezado-titulo">Sistema de Gestión Comercial</p>
+            <p className="encabezado-titulo"><span className="titulo-prefijo">Sistema de </span>Gestión Comercial</p>
           </div>
           <div className="encabezado-acciones">
             <button

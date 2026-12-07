@@ -902,3 +902,18 @@ input[type='password']::-ms-reveal, input[type='password']::-ms-clear { display:
 .alto-contraste tr.fila-inactiva { background: #fff; }
 .alto-contraste tr.fila-inactiva td, .alto-contraste tr.fila-inactiva .producto-nombre { color: #000; }
 .alto-contraste tr.fila-inactiva .mini-producto { opacity: 1; }
+
+/* ---------- Encabezado en celular: una sola fila compacta ----------
+   Título corto, solo las iniciales del usuario (el nombre sigue disponible para el lector de pantalla)
+   y botones de al menos 44 px para tocarlos con el dedo (WCAG 2.5.8). */
+@media (max-width: 36rem) {
+  .encabezado { flex-wrap: nowrap; gap: 0.5rem; }
+  .encabezado-izq { flex: 1 1 auto; min-width: 0; gap: 0.5rem; }
+  .encabezado-titulo { font-size: 0.9375rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .encabezado-acciones { flex: none; flex-wrap: nowrap; gap: 0.5rem; }
+  .titulo-prefijo, .usuario > span:not(.avatar) {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+  }
+  .btn-campana { min-width: 2.75rem; min-height: 2.75rem; }
+  .btn-menu { min-height: 2.75rem; }
+}
