@@ -42,6 +42,11 @@ const config = {
 
 const pool = mysql.createPool(config);
 
+// NOW() y CURDATE() en hora de Lima (UTC-5) en cada conexión, para que movimientos y vencimientos tengan la hora local
+pool.on('connection', (conexion) => {
+  conexion.query("SET time_zone = '-05:00'");
+});
+
 /** Ejecuta una consulta parametrizada y devuelve solo las filas. */
 async function query(sql, params = []) {
   const [rows] = await pool.query(sql, params);

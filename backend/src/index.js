@@ -1,5 +1,7 @@
 // Punto de entrada de la API · Sistema de Gestión Comercial (Plaza Vea - caso académico)
 require('dotenv').config();
+// Hora de Lima para «hoy» (fechas de promociones), aunque el servidor de Railway esté en UTC
+process.env.TZ = process.env.TZ || 'America/Lima';
 
 const path = require('path');
 const fs = require('fs');

@@ -39,7 +39,9 @@ router.post('/', asyncHandler(async (req, res) => {
   }
   if (!fechaValida(b.fecha_inicio)) errores.fecha_inicio = 'Seleccione la fecha de inicio. Ejemplo: 2026-11-15';
   if (!fechaValida(b.fecha_fin)) errores.fecha_fin = 'Seleccione la fecha de fin. Ejemplo: 2026-11-30';
-  else if (!errores.fecha_inicio && b.fecha_fin < b.fecha_inicio) {
+  else if (b.fecha_fin < hoyISO()) {
+    errores.fecha_fin = `La fecha de fin ya pasó. Elija hoy (${hoyISO()}) o una fecha posterior.`;
+  } else if (!errores.fecha_inicio && b.fecha_fin < b.fecha_inicio) {
     errores.fecha_fin = 'La fecha de fin debe ser igual o posterior a la fecha de inicio.';
   }
   if (!PRIORIDADES.includes(b.prioridad)) errores.prioridad = 'Seleccione la prioridad: Alta, Media o Baja.';
