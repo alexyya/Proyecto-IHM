@@ -125,14 +125,9 @@ export default function Login() {
             </form>
             <hr className="login-separador" />
 
-            <div className="usuarios-demo">
-              <strong>Usuarios de prueba (entorno académico):</strong>
-              <ul>
-                <li>admin@spsa.com.pe · Admin123</li>
-                <li>coordinador@spsa.com.pe · Coord123</li>
-                <li>inventario@spsa.com.pe · Inv123</li>
-              </ul>
-            </div>
+            <p className="usuarios-demo">
+              <strong>Usuario de demostración (entorno académico):</strong> admin@spsa.com.pe
+            </p>
           </div>
         </div>
         <p className="login-pie">© 2026 Supermercados Peruanos S.A. - Todos los derechos reservados</p>

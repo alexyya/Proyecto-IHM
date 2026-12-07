@@ -23,6 +23,7 @@ export default function Restablecer() {
   const [password, setPassword] = useState('');
   const [confirmacion, setConfirmacion] = useState('');
   const [verClave, setVerClave] = useState(false);
+  const [verConfirmacion, setVerConfirmacion] = useState(false);
   const [errores, setErrores] = useState({});
   const [errorGeneral, setErrorGeneral] = useState(token ? '' : 'El enlace no es válido. Solicite uno nuevo desde «¿Olvidaste tu contraseña?».');
   const [listo, setListo] = useState('');
@@ -96,9 +97,10 @@ export default function Restablecer() {
                     <button
                       type="button"
                       className="btn-ver-clave"
-                      aria-label="Mostrar contraseñas"
+                      aria-label="Mostrar contraseña"
                       aria-pressed={verClave}
-                      title={verClave ? 'Ocultar contraseñas' : 'Mostrar contraseñas'}
+                      aria-controls="campo-password"
+                      title={verClave ? 'Ocultar contraseña' : 'Mostrar contraseña'}
                       onClick={() => setVerClave((v) => !v)}
                     >
                       <Icon name={verClave ? 'ojoNo' : 'ojo'} />
@@ -108,15 +110,28 @@ export default function Restablecer() {
                 </div>
                 <div className="campo">
                   <label htmlFor="campo-confirmacion">Confirmar contraseña <Requerido /></label>
-                  <input
-                    {...propsCampo('confirmacion', errores, { requerido: true })}
-                    className="control"
-                    type={verClave ? 'text' : 'password'}
-                    autoComplete="new-password"
-                    placeholder="Vuelva a escribirla"
-                    value={confirmacion}
-                    onChange={(e) => setConfirmacion(e.target.value)}
-                  />
+                  <div className="campo-clave">
+                    <input
+                      {...propsCampo('confirmacion', errores, { requerido: true })}
+                      className="control"
+                      type={verConfirmacion ? 'text' : 'password'}
+                      autoComplete="new-password"
+                      placeholder="Vuelva a escribirla"
+                      value={confirmacion}
+                      onChange={(e) => setConfirmacion(e.target.value)}
+                    />
+                    <button
+                      type="button"
+                      className="btn-ver-clave"
+                      aria-label="Mostrar confirmación de contraseña"
+                      aria-pressed={verConfirmacion}
+                      aria-controls="campo-confirmacion"
+                      title={verConfirmacion ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                      onClick={() => setVerConfirmacion((v) => !v)}
+                    >
+                      <Icon name={verConfirmacion ? 'ojoNo' : 'ojo'} />
+                    </button>
+                  </div>
                   <ErrorCampo campo="confirmacion" error={errores.confirmacion} />
                 </div>
                 <button type="submit" className="btn btn-primario btn-principal-login" disabled={enviando}>
