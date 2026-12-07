@@ -26,7 +26,15 @@ Stack: **MySQL 8 + Node.js (Express) + React (Vite)**, en JavaScript.
 
 Por ahora los archivos `.xlsx` / `.xls` no se leen directamente (no se usan librerías extra): el sistema muestra «Por ahora la importación acepta CSV. En Excel use Archivo › Guardar como › CSV UTF-8 y vuelva a intentarlo.»
 
-Pendiente para la siguiente versión (≈ 20 %): leer archivos .xlsx directamente, recuperar la contraseña por correo real, roles con permisos diferenciados y registro de salidas de inventario.
+Versión final: se agregaron **gestión de usuarios** (registro, edición, roles y activación; solo Administrador), **recuperación de contraseña por correo real** (enlace de un solo uso que vence en 30 minutos) y **salidas de inventario** (con control de stock suficiente).
+
+## Publicación en Railway
+
+- URL pública: <https://proyecto-ihm-production.up.railway.app>
+- Un solo servicio: `npm run build` (raíz) compila la interfaz e instala el backend; `npm start` arranca la API, que también entrega la interfaz compilada.
+- Variables del servicio: `MYSQL_URL` (referencia `${{MySQL.MYSQL_URL}}`), `JWT_SECRET`, `BREVO_API_KEY` y `CORREO_REMITENTE`.
+- Base de datos: si está vacía, el servidor ejecuta `schema.sql` y `seed.sql`; después aplica una sola vez cada script de `database/migraciones/` (se registran en la tabla `migraciones`). En local ocurre lo mismo al iniciar el backend.
+- Correo: Railway gratis bloquea SMTP, por eso se usa la API HTTPS de Brevo. Sin `BREVO_API_KEY` (en local) el enlace de recuperación se muestra en la consola del backend.
 
 ## Requisitos
 

@@ -25,6 +25,7 @@ DROP TABLE IF EXISTS subcategorias;
 DROP TABLE IF EXISTS categorias;
 DROP TABLE IF EXISTS borradores;
 DROP TABLE IF EXISTS preferencias_accesibilidad;
+DROP TABLE IF EXISTS recuperaciones;
 DROP TABLE IF EXISTS usuarios;
 DROP TABLE IF EXISTS roles;
 
@@ -44,7 +45,19 @@ CREATE TABLE usuarios (
   correo        VARCHAR(120) NOT NULL UNIQUE,
   password_hash VARCHAR(100) NOT NULL,
   rol_id        INT NOT NULL,
+  activo        BOOLEAN NOT NULL DEFAULT TRUE,
   CONSTRAINT fk_usuarios_rol FOREIGN KEY (rol_id) REFERENCES roles(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Recuperación de contraseña: se guarda solo el hash SHA-256 del enlace enviado por correo.
+CREATE TABLE recuperaciones (
+  id          INT AUTO_INCREMENT PRIMARY KEY,
+  usuario_id  INT NOT NULL,
+  token_hash  CHAR(64) NOT NULL UNIQUE,
+  expira      DATETIME NOT NULL,
+  usado       BOOLEAN NOT NULL DEFAULT FALSE,
+  creado      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_recuperaciones_usuario FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Módulos nuevos: «Apoyo visual» y «Ayuda en formularios».

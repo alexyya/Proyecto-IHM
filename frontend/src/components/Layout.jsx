@@ -13,6 +13,7 @@ const MENU = [
   { a: '/inventario', texto: 'Inventario', icono: 'inventario' },
   { a: '/promociones', texto: 'Promociones', icono: 'promociones' },
   { a: '/reportes', texto: 'Reportes', icono: 'reportes' },
+  { a: '/usuarios', texto: 'Usuarios', icono: 'usuarios', roles: ['Administrador'] },
   { a: '/configuracion', texto: 'Configuración', icono: 'configuracion' },
 ];
 
@@ -173,7 +174,7 @@ export default function Layout() {
         </NavLink>
         <nav className="nav-principal" aria-label="Menú principal">
           <ul>
-            {MENU.map((m) => (
+            {MENU.filter((m) => !m.roles || m.roles.includes(usuario?.rol)).map((m) => (
               <li key={m.a}>
                 <NavLink to={m.a} end={m.fin} aria-label={m.texto} data-texto={m.texto}
                   className={({ isActive }) => `nav-link${isActive ? ' activo' : ''}`}>

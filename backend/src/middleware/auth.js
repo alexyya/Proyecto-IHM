@@ -25,4 +25,10 @@ function requireAuth(req, res, next) {
   }
 }
 
-module.exports = { firmarToken, requireAuth };
+/** Permite el acceso solo a los roles indicados (usar después de requireAuth). */
+const requireRol = (...roles) => (req, res, next) => {
+  if (req.usuario && roles.includes(req.usuario.rol)) return next();
+  return res.status(403).json({ mensaje: `Esta sección es solo para: ${roles.join(', ')}.` });
+};
+
+module.exports = { firmarToken, requireAuth, requireRol };

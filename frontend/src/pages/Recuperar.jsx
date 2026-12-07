@@ -2,22 +2,35 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import Icon from '../components/Icon';
 import { ErrorCampo, Requerido, propsCampo, useTitulo } from '../components/ui';
+import { api } from '../api/client';
 
 export default function Recuperar() {
   useTitulo('Recuperar contraseña');
   const [correo, setCorreo] = useState('');
   const [errores, setErrores] = useState({});
-  const [enviado, setEnviado] = useState(false);
+  const [enviado, setEnviado] = useState('');
+  const [enviando, setEnviando] = useState(false);
+  const [errorGeneral, setErrorGeneral] = useState('');
 
-  function enviar(e) {
+  async function enviar(e) {
     e.preventDefault();
+    setErrorGeneral('');
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo.trim())) {
       setErrores({ correo: 'Ingrese un correo válido. Ejemplo: usuario@spsa.com.pe' });
       document.getElementById('campo-correo')?.focus();
       return;
     }
     setErrores({});
-    setEnviado(true);
+    setEnviando(true);
+    try {
+      const r = await api.post('/auth/recuperar', { correo: correo.trim() });
+      setEnviado(r.mensaje);
+    } catch (ex) {
+      if (ex.errores) setErrores(ex.errores);
+      else setErrorGeneral(ex.message);
+    } finally {
+      setEnviando(false);
+    }
   }
 
   return (
@@ -36,7 +49,7 @@ export default function Recuperar() {
               {enviado ? (
                 <div className="login-aviso login-exito">
                   <Icon name="check" />
-                  <p>Si el correo está registrado, recibirá un enlace para restablecer su contraseña en los próximos minutos.</p>
+                  <p>{enviado}</p>
                 </div>
               ) : (
                 <div className="login-aviso">
@@ -45,6 +58,12 @@ export default function Recuperar() {
                 </div>
               )}
             </div>
+            {errorGeneral && (
+              <div className="alerta-error" role="alert">
+                <Icon name="error" />
+                <span>{errorGeneral}</span>
+              </div>
+            )}
             <form onSubmit={enviar} noValidate>
               <div className="campo">
                 <label htmlFor="campo-correo">Correo Electrónico <Requerido /></label>
@@ -59,7 +78,7 @@ export default function Recuperar() {
                 />
                 <ErrorCampo campo="correo" error={errores.correo} />
               </div>
-              <button type="submit" className="btn btn-primario btn-principal-login">Mandar correo</button>
+              <button type="submit" className="btn btn-primario btn-principal-login" disabled={enviando}>{enviando ? 'Enviando…' : 'Mandar correo'}</button>
             </form>
             <p className="login-volver">
               <Link to="/login" className="enlace-rojo"><span aria-hidden="true">‹ </span>Volver al inicio de sesión</Link>

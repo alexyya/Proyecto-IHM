@@ -7,10 +7,12 @@ const express = require('express');
 const cors = require('cors');
 const bcrypt = require('bcryptjs');
 const { query, config } = require('./db');
-const { requireAuth } = require('./middleware/auth');
-const { inicializarSiEstaVacia } = require('./initDb');
+const { requireAuth, requireRol } = require('./middleware/auth');
+const { prepararBaseDeDatos } = require('./initDb');
 
 const app = express();
+// Railway entrega las peticiones a través de un proxy: así req.protocol es https
+app.set('trust proxy', 1);
 app.use(cors());
 // 4 MB: admite la imagen del producto (máx. 2 MB, ~2.7 MB en base64) y el resto del formulario
 app.use(express.json({ limit: '4mb' }));
@@ -28,6 +30,7 @@ app.use('/api/promociones', requireAuth, require('./routes/promociones'));
 app.use('/api/preferencias', requireAuth, require('./routes/preferencias'));
 app.use('/api/borradores', requireAuth, require('./routes/borradores'));
 app.use('/api/reportes', requireAuth, require('./routes/reportes'));
+app.use('/api/usuarios', requireAuth, requireRol('Administrador'), require('./routes/usuarios'));
 
 // 404 de la API
 app.use('/api', (req, res) => res.status(404).json({ mensaje: 'Recurso no encontrado.' }));
@@ -99,7 +102,7 @@ app.listen(PORT, async () => {
   console.log(`API escuchando en http://localhost:${PORT}`);
   try {
     await query('SELECT 1');
-    if (await inicializarSiEstaVacia()) console.log('Base de datos vacía: se crearon las tablas y los datos de ejemplo.');
+    (await prepararBaseDeDatos()).forEach((aviso) => console.log(aviso));
     console.log('Conectado a MySQL.');
     await asegurarUsuariosDePrueba();
   } catch (e) {

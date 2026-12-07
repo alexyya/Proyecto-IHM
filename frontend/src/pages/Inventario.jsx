@@ -14,11 +14,27 @@ const PESTANAS = [
   { id: 'movimientos', texto: 'Movimientos' },
 ];
 
-function ModalIngreso({ productos, onClose, onGuardado }) {
+/** Textos de cada tipo de movimiento: el ingreso suma stock y la salida lo resta. */
+const TEXTOS_MOVIMIENTO = {
+  Entrada: {
+    titulo: 'Registrar ingreso de mercadería', ruta: '/inventario/ingresos', boton: 'Registrar ingreso', enviando: 'Registrando…',
+    producto: 'Seleccione el producto que ingresa al almacén.', cantidad: 'Ingrese la cantidad recibida en unidades. Ejemplo: 50',
+    motivo: 'Indique el motivo del ingreso. Ejemplo: Reposición de proveedor', ejemploCantidad: 'Ej: 50', ejemploMotivo: 'Ej: Reposición de proveedor',
+  },
+  Salida: {
+    titulo: 'Registrar salida de mercadería', ruta: '/inventario/salidas', boton: 'Registrar salida', enviando: 'Registrando…',
+    producto: 'Seleccione el producto que sale del almacén.', cantidad: 'Ingrese la cantidad que sale en unidades. Ejemplo: 10',
+    motivo: 'Indique el motivo de la salida. Ejemplo: Traslado a piso de venta', ejemploCantidad: 'Ej: 10', ejemploMotivo: 'Ej: Traslado a piso de venta',
+  },
+};
+
+function ModalMovimiento({ tipo, productos, onClose, onGuardado }) {
+  const t = TEXTOS_MOVIMIENTO[tipo];
   const [form, setForm] = useState({ producto_id: '', cantidad: '', motivo: '' });
   const [errores, setErrores] = useState({});
   const [enviando, setEnviando] = useState(false);
   const etiquetas = { producto_id: 'Producto', cantidad: 'Cantidad', motivo: 'Motivo' };
+  const elegido = productos.find((x) => String(x.id) === String(form.producto_id));
 
   const cambiar = (c, v) => {
     setForm((f) => ({ ...f, [c]: v }));
@@ -28,15 +44,18 @@ function ModalIngreso({ productos, onClose, onGuardado }) {
   async function enviar(e) {
     e.preventDefault();
     const err = {};
-    if (!form.producto_id) err.producto_id = 'Seleccione el producto que ingresa al almacén.';
-    if (!form.cantidad.trim()) err.cantidad = 'Ingrese la cantidad recibida en unidades. Ejemplo: 50';
-    else if (!/^\d{1,6}$/.test(form.cantidad.trim()) || Number(form.cantidad) <= 0) err.cantidad = 'La cantidad debe ser un número entero mayor que 0. Ejemplo: 50';
-    if (!form.motivo.trim()) err.motivo = 'Indique el motivo del ingreso. Ejemplo: Reposición de proveedor';
+    if (!form.producto_id) err.producto_id = t.producto;
+    if (!form.cantidad.trim()) err.cantidad = t.cantidad;
+    else if (!/^\d{1,6}$/.test(form.cantidad.trim()) || Number(form.cantidad) <= 0) err.cantidad = 'La cantidad debe ser un número entero mayor que 0. Ejemplo: 10';
+    else if (tipo === 'Salida' && elegido && Number(form.cantidad) > Number(elegido.stock)) {
+      err.cantidad = `No hay stock suficiente: hay ${elegido.stock} und disponibles. Ingrese ${elegido.stock} o menos.`;
+    }
+    if (!form.motivo.trim()) err.motivo = t.motivo;
     setErrores(err);
     if (Object.keys(err).length) return;
     setEnviando(true);
     try {
-      const r = await api.post('/inventario/ingresos', form);
+      const r = await api.post(t.ruta, form);
       onGuardado(r.mensaje);
     } catch (ex) {
       setEnviando(false);
@@ -47,7 +66,7 @@ function ModalIngreso({ productos, onClose, onGuardado }) {
 
   const p = (c) => propsCampo(c, errores, { requerido: true });
   return (
-    <Modal titulo="Registrar ingreso de mercadería" icono="inventario" onClose={onClose} ancho>
+    <Modal titulo={t.titulo} icono="inventario" onClose={onClose} ancho>
       <ResumenErrores errores={errores} etiquetas={etiquetas} titulo="No se pudo registrar" />
       <form onSubmit={enviar} noValidate data-atajo-guardar>
         <div className="campo">
@@ -65,18 +84,21 @@ function ModalIngreso({ productos, onClose, onGuardado }) {
         <div className="form-grid">
           <div className="campo">
             <label htmlFor="campo-cantidad">Cantidad (und) <Requerido /></label>
-            <input {...p('cantidad')} className="control" type="text" inputMode="numeric" placeholder="Ej: 50" value={form.cantidad} onChange={(e) => cambiar('cantidad', e.target.value)} />
+            <input {...p('cantidad')} className="control" type="text" inputMode="numeric" placeholder={t.ejemploCantidad} value={form.cantidad} onChange={(e) => cambiar('cantidad', e.target.value)} />
+            {tipo === 'Salida' && elegido && !errores.cantidad && (
+              <p className="ayuda-campo">Disponible: {elegido.stock} und</p>
+            )}
             <ErrorCampo campo="cantidad" error={errores.cantidad} />
           </div>
           <div className="campo">
             <label htmlFor="campo-motivo">Motivo <Requerido /></label>
-            <input {...p('motivo')} className="control" type="text" maxLength={150} placeholder="Ej: Reposición de proveedor" value={form.motivo} onChange={(e) => cambiar('motivo', e.target.value)} />
+            <input {...p('motivo')} className="control" type="text" maxLength={150} placeholder={t.ejemploMotivo} value={form.motivo} onChange={(e) => cambiar('motivo', e.target.value)} />
             <ErrorCampo campo="motivo" error={errores.motivo} />
           </div>
         </div>
         <div className="modal-acciones">
           <button type="button" className="btn btn-secundario" onClick={onClose}>Cancelar</button>
-          <button type="submit" className="btn btn-primario" disabled={enviando}>{enviando ? 'Registrando…' : 'Registrar ingreso'}</button>
+          <button type="submit" className="btn btn-primario" disabled={enviando}>{enviando ? t.enviando : t.boton}</button>
         </div>
       </form>
     </Modal>
@@ -91,7 +113,7 @@ export default function Inventario() {
   const [productos, setProductos] = useState(null);
   const [movimientos, setMovimientos] = useState(null);
   const [soloBajo, setSoloBajo] = useState(params.get('filtro') === 'bajo');
-  const [modal, setModal] = useState(params.get('ingreso') === '1');
+  const [modal, setModal] = useState(params.get('ingreso') === '1' ? 'Entrada' : null); // 'Entrada' | 'Salida' | null
   const refs = useRef({});
 
   const cargar = useCallback(() => {
@@ -118,7 +140,7 @@ export default function Inventario() {
   }
 
   const cerrarModal = () => {
-    setModal(false);
+    setModal(null);
     if (params.get('ingreso')) { params.delete('ingreso'); setParams(params, { replace: true }); }
   };
 
@@ -130,11 +152,16 @@ export default function Inventario() {
       <div className="cabecera-pagina">
         <div>
           <h1>Consulta de Gestión de Inventario</h1>
-          <p>Controle el stock disponible y los movimientos de mercadería.</p>
+          <p>Controle el stock disponible y registre los ingresos y las salidas de mercadería.</p>
         </div>
-        <button type="button" className="btn btn-primario" onClick={() => setModal(true)}>
-          <Icon name="mas" />Registrar ingreso de mercadería
-        </button>
+        <div className="grupo-botones">
+          <button type="button" className="btn btn-secundario" onClick={() => setModal('Salida')}>
+            <Icon name="flechaAbajo" />Registrar salida
+          </button>
+          <button type="button" className="btn btn-primario" onClick={() => setModal('Entrada')}>
+            <Icon name="mas" />Registrar ingreso de mercadería
+          </button>
+        </div>
       </div>
 
       <section className="tarjeta" aria-labelledby="titulo-inventario">
@@ -235,7 +262,8 @@ export default function Inventario() {
       </section>
 
       {modal && productos && (
-        <ModalIngreso
+        <ModalMovimiento
+          tipo={modal}
           productos={productos}
           onClose={cerrarModal}
           onGuardado={(msg) => {
