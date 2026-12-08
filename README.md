@@ -109,15 +109,11 @@ Abra <http://localhost:5173>. Vite envía las peticiones `/api` al backend (prox
 
 Para generar la versión de producción: `npm run build`, y luego `npm run preview`, que abre <http://localhost:4173>.
 
-## Usuarios de prueba
+## Usuario de demostración
 
-| Rol | Correo | Contraseña |
-|---|---|---|
-| Administrador | admin@spsa.com.pe | Admin123 |
-| Coordinador Comercial | coordinador@spsa.com.pe | Coord123 |
-| Encargado de Inventario | inventario@spsa.com.pe | Inv123 |
+- Administrador: `admin@spsa.com.pe` (la contraseña se entrega al docente por separado).
 
-Las contraseñas se guardan cifradas con bcrypt. Si la tabla `usuarios` está vacía (por ejemplo, si solo ejecutó `schema.sql`), el backend crea estos usuarios automáticamente al iniciar.
+Las contraseñas se guardan cifradas con bcrypt. Si la tabla `usuarios` está vacía (por ejemplo, si solo ejecutó `schema.sql`), el backend crea los usuarios iniciales automáticamente al iniciar.
 
 ## Accesibilidad (WCAG 2.2 AA)
 
