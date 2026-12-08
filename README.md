@@ -4,7 +4,7 @@ Proyecto académico del curso **Interacción Hombre-Máquina** (UTP). Plaza Vea 
 
 Stack: **MySQL 8 + Node.js (Express) + React (Vite)**, en JavaScript.
 
-## Funcionalidades (≈ 80 %)
+## Funcionalidades (versión final, 100 %)
 
 | Módulo | Qué incluye |
 |---|---|
@@ -12,10 +12,12 @@ Stack: **MySQL 8 + Node.js (Express) + React (Vite)**, en JavaScript.
 | Dashboard | Accesos rápidos, 3 indicadores (Promociones Activas indica cuántas terminan en los próximos 3 días), actividad reciente y gráfico «Ingreso de Mercadería» como en Figma: barras contiguas, el día de mayor ingreso resaltado en rojo oscuro y el valor visible en cada barra |
 | Gestión de productos | Cuatro **pestañas accesibles** (`role="tablist"`, flechas ← →): **Productos** (búsqueda, filtros por categoría, marca y **estado** —Todos / Activos / Inactivos—, columna **Estado** con insignia «Activo» / «Inactivo» con ícono y texto, filas de productos inactivos atenuadas, **Importar Excel** (CSV), miniatura de 40 px de la imagen del producto —o ícono de marcador si no tiene— con la presentación o modelo en una segunda línea, indicador de stock con ícono y texto, paginación accesible de 8 productos por página, editar y eliminar con confirmación), **Marcas** (lista, agregar y eliminar con confirmación), **Modelos** (formato o envase de cada marca, p. ej. Gloria › Lata 400 g: lista filtrable, agregar y eliminar) y **Categorías y subcategorías** (tarjetas por categoría con sus subcategorías, agregar y eliminar). Cada pestaña tiene su dirección, p. ej. `/productos?tab=marcas` |
 | Registrar / editar producto | Tres bloques de campos (incluye **Modelo**, opcional y filtrado por la marca elegida), validación en el cliente y en el servidor, resumen de errores con enlaces a cada campo, confirmación, plantilla CSV, **importar productos desde CSV** (ver más abajo), **imagen del producto** (JPG o PNG de hasta 2 MB, validada en el cliente y en el servidor; vista previa, nombre, tamaño, «Cambiar imagen» y «Eliminar»; se guarda en la base de datos) y **borradores automáticos** |
-| Inventario | Pestañas Stock y Movimientos, y registro de ingreso de mercadería (aumenta el stock) |
+| Inventario | Pestañas Stock y Movimientos; registro de **entradas** (aumentan el stock) y **salidas** (disminuyen el stock y no permiten sacar más de lo disponible) |
+| Usuarios (solo Administrador) | Registro, edición, asignación de rol y activación o desactivación de cuentas. Un administrador no puede desactivarse ni cambiar su propio rol |
+| Recuperar contraseña | El usuario pide un enlace por correo (respuesta igual exista o no la cuenta); el enlace es aleatorio, de un solo uso y vence en 30 minutos; en la base solo se guarda su hash |
 | Promociones | Lista con filtros y asistente de 3 pasos con vista previa del precio («S/ 100 → S/ 80») |
 | Reportes | Tres pestañas: **Reporte de productos** (productos por categoría), **Reporte de inventario** (entradas y salidas por día y lista de stock bajo) y **Reporte de promociones** (promociones por estado y lista con vigencia). Cada una tiene filtros (categoría o estado, marca y fechas), 3 indicadores, un gráfico de barras con el valor escrito en cada barra, una tabla equivalente y **Exportar CSV**. Debajo, **Últimos reportes generados** muestra el historial de exportaciones (tabla `reportes`) |
-| Configuración › Preferencias de accesibilidad (**módulos nuevos**) | **Apoyo visual** (alto contraste, foco reforzado e indicadores con ícono y texto, siempre activos) y **Ayuda en formularios** (guardar borradores, ayuda en los formularios, atajos de teclado y aviso antes de cerrar la sesión). El tamaño del texto se controla con el **zoom del navegador** |
+| Configuración › Preferencias de accesibilidad (**módulos nuevos**) | **Apoyo visual** (alto contraste, foco reforzado e indicadores con ícono y texto, siempre activos) y **Ayuda en formularios** (guardar borradores, ayuda en los formularios, atajos de teclado y aviso antes de cerrar la sesión). El **tamaño del texto** (A, A+, A++) se elige aquí o en el botón flotante de Accesibilidad |
 
 ### Importar productos (botón «Importar Excel»)
 
@@ -125,7 +127,9 @@ Las contraseñas se guardan cifradas con bcrypt. Si la tabla `usuarios` está va
 - Formularios: cada campo tiene `label`, ejemplo en el placeholder, asterisco y `aria-required`. Los errores usan `aria-invalid` y `aria-describedby`, y aparece un resumen con enlaces a cada campo.
 - Ventanas modales: `role="dialog"` o `role="alertdialog"` y `aria-modal`. El foco entra en la ventana, queda atrapado dentro, **Esc** la cierra y el foco vuelve al botón que la abrió.
 - Notificaciones en una región `aria-live="polite"`.
-- **Tamaño del texto con el zoom del navegador** (<kbd>Ctrl</kbd> + <kbd>+</kbd> / <kbd>Ctrl</kbd> + <kbd>-</kbd> o <kbd>Ctrl</kbd> + rueda del mouse). El sistema ya no tiene un selector propio de tamaño: todas las medidas están en `rem`/`em` y la interfaz se reorganiza con *media queries* en `rem` (desde 64rem de ancho disponible). **Menú lateral comprimible**: completo por encima de 80rem (1280 px a 100 %), solo íconos entre 48rem y 80rem (p. ej. 1440 px con zoom de 125 %–175 % o una laptop de 1280 px con zoom de 110 %), y oculto tras el botón «Menú» con 48rem o menos. El botón **Contraer menú / Expandir menú** (`aria-expanded`, `aria-controls`) del pie del menú lo reduce a íconos manualmente y la elección se recuerda en el equipo. Con zoom de 200 % en una ventana de 1440 px el menú lateral pasa a una barra superior, las tablas principales se muestran como tarjetas y **no aparece desplazamiento horizontal** (WCAG 1.4.4 y 1.4.10; también se comprobó al 400 %).
+- Verificación: **WAVE** sobre la URL publicada (0 errores y 0 errores de contraste) y lectura con el lector de pantalla **NVDA**.
+- **Botón flotante de Accesibilidad** en todas las pantallas (también en el inicio de sesión): tamaño del texto **A / A+ / A++** (100 %, 112,5 % y 125 %; grupo `role="radiogroup"`, Tab entra al grupo y las flechas cambian la opción) y **alto contraste** (texto negro en negrita, sin fondos de color, bordes gruesos solo en los controles). Los cambios se aplican y se guardan al instante; la primera vez aparece una sugerencia con «No volver a mostrar».
+- **Tamaño del texto y zoom**: además del selector A / A+ / A++, funciona el zoom del navegador (<kbd>Ctrl</kbd> + <kbd>+</kbd>). Todas las medidas están en `rem`/`em` y la interfaz se reorganiza con *media queries* en `rem` (desde 64rem de ancho disponible). **Menú lateral comprimible**: completo por encima de 80rem (1280 px a 100 %), solo íconos entre 48rem y 80rem (p. ej. 1440 px con zoom de 125 %–175 % o una laptop de 1280 px con zoom de 110 %), y oculto tras el botón «Menú» con 48rem o menos. El botón **Contraer menú / Expandir menú** (`aria-expanded`, `aria-controls`) del pie del menú lo reduce a íconos manualmente y la elección se recuerda en el equipo. Con zoom de 200 % en una ventana de 1440 px el menú lateral pasa a una barra superior, las tablas principales se muestran como tarjetas y **no aparece desplazamiento horizontal** (WCAG 1.4.4 y 1.4.10; también se comprobó al 400 %).
 - Pestañas (Gestión de productos y Reportes) con el patrón ARIA *tabs*: `role="tablist"`, `tab`, `tabpanel`, `aria-selected`, `aria-controls` y flechas ← → / Inicio / Fin.
 - Gráficos de barras: el valor está escrito sobre cada barra, el área tiene `role="img"` con un resumen en `aria-label` y los mismos datos aparecen en una tabla.
 - Atajos (si están activados): **Alt + N** nuevo producto, **Alt + B** ir al buscador, **Alt + G** guardar el formulario y **Esc** cerrar o cancelar.
@@ -165,12 +169,16 @@ Proyecto-IHM/
 
 ## API REST (resumen)
 
-Todas las rutas, salvo el login, requieren la cabecera `Authorization: Bearer <token>`.
+Todas las rutas, salvo el login y la recuperación de contraseña, requieren la cabecera `Authorization: Bearer <token>`.
 
 | Método | Ruta | Descripción |
 |---|---|---|
 | POST | /api/auth/login | Inicia sesión y devuelve `{ token, usuario }` |
 | GET | /api/auth/me | Usuario actual |
+| POST | /api/auth/recuperar | Envía el enlace de recuperación al correo (`correo`); siempre responde lo mismo |
+| POST | /api/auth/restablecer | Cambia la contraseña con el enlace (`token`, `password`, `confirmacion`) |
+| GET/POST | /api/usuarios | Lista de usuarios y roles, y registro (solo Administrador) |
+| PUT | /api/usuarios/:id | Edita nombre, correo, rol, estado o contraseña (solo Administrador) |
 | GET | /api/dashboard | Totales, actividad reciente e ingresos de los últimos 5 días |
 | GET | /api/catalogos | Categorías, subcategorías, marcas y modelos (con cantidad de productos que usan cada uno) |
 | POST | /api/catalogos/marcas | Agrega una marca (`nombre`) |
@@ -187,6 +195,7 @@ Todas las rutas, salvo el login, requieren la cabecera `Authorization: Bearer <t
 | GET | /api/productos/:id/imagen | Bytes de la imagen del producto con su `Content-Type` (requiere sesión; el frontend la descarga con el token y la muestra como miniatura). 404 si no tiene imagen |
 | GET | /api/inventario/movimientos | Movimientos |
 | POST | /api/inventario/ingresos | Ingreso de mercadería (`producto_id`, `cantidad`, `motivo`) |
+| POST | /api/inventario/salidas | Salida de mercadería (`producto_id`, `cantidad`, `motivo`); 400 con el mensaje de error si no hay stock suficiente |
 | GET/POST | /api/promociones | Lista (`?q=&estado=`) y creación (con el arreglo `marcas`) |
 | DELETE | /api/promociones/:id | Eliminar |
 | GET | /api/reportes/productos | Indicadores y productos por categoría (`?categoria=&marca=&desde=&hasta=`, fechas de registro) |
